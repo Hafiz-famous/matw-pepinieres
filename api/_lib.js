@@ -1,7 +1,10 @@
 import { Redis } from "@upstash/redis";
 
-const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+/* Vercel names these variables after the store (with or without a prefix): find them whatever the prefix. */
+const env = process.env;
+const pick = (...ends) => { for (const e of ends) { const k = Object.keys(env).find((k) => k === e || k.endsWith("_" + e)); if (k && env[k]) return env[k]; } };
+const url = pick("UPSTASH_REDIS_REST_URL", "KV_REST_API_URL");
+const token = pick("UPSTASH_REDIS_REST_TOKEN", "KV_REST_API_TOKEN");
 export const redis = url && token ? new Redis({ url, token }) : null;
 
 export const ESPECES = ["Papayer", "Citronnier", "Oranger", "Avocatier", "Corossolier"];
