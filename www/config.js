@@ -11,7 +11,7 @@ window.MATW_CONFIG = {
     messagingSenderId: "A_REMPLIR",
     appId: "A_REMPLIR"
   },
-  whatsapp: "",          // ex. "22890000000"
+  whatsapp: "22892451607", // numéro du responsable (+228 92 45 16 07)
   groupeWhatsapp: "",    // ex. "https://chat.whatsapp.com/XXXX" (facultatif)
   /* Point de départ : recensement de la visite du 16/12/2026.
      Enregistré automatiquement la première fois que la base est vide. */
