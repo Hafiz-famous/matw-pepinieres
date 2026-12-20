@@ -1,5 +1,4 @@
 {
-  "installCommand": "echo pas-d-installation",
   "buildCommand": "echo site-statique",
   "outputDirectory": "www",
   "headers": [

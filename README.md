@@ -6,36 +6,32 @@ tableau de bord en temps réel, discussion d'équipe et envoi des résumés sur 
 
 - **Web** : site statique dans `www/`, déployé sur Vercel.
 - **Android** : APK construit automatiquement par GitHub Actions (Capacitor).
-- **Base de données** : Firebase (Firestore + connexion anonyme). Les photos sont réduites dans le téléphone
-  et gardées dans Firestore, ce qui reste dans l'offre gratuite (Spark) : pas besoin de Firebase Storage.
+- **Base de données** : Upstash Redis, branchée en 2 clics depuis Vercel (pas de clé à copier). Le serveur est dans `api/` (fonctions Vercel).
+- **Photos** : réduites dans le téléphone (≈150 Ko). Gardées dans Vercel Blob s'il est branché, sinon dans Redis.
 
-## 1. Créer la base Firebase (une seule fois, 10 minutes)
+## 1. Brancher la base (une seule fois, 2 minutes)
 
-1. Va sur <https://console.firebase.google.com> → **Ajouter un projet** (par ex. `matw-pepinieres`). Google Analytics : pas nécessaire.
-2. **Build → Authentication → Commencer → Sign-in method → Anonyme → Activer.**
-3. **Build → Firestore Database → Créer une base** → mode production → région `eur3` (Europe).
-4. Onglet **Règles** de Firestore : colle le contenu du fichier [`firestore.rules`](firestore.rules), puis **Publier**.
-5. **Paramètres du projet (roue dentée) → Vos applications → icône Web `</>`** → nom `matw-pepinieres-web` → copie l'objet `firebaseConfig`.
-6. Colle ces valeurs dans [`www/config.js`](www/config.js) (à la place des `A_REMPLIR`), ajoute le numéro WhatsApp du responsable, puis fais un commit.
-
-La configuration web Firebase n'est pas un secret : c'est normal qu'elle soit dans le code.
-La protection vient des règles Firestore (lecture et ajout seulement, aucune modification ni suppression depuis l'appli).
+1. Sur <https://vercel.com>, ouvre le projet **matw-pepinieres** → onglet **Storage**.
+2. **Create Database** → **Upstash for Redis** (Marketplace) → plan **Free** → **Create** → **Connect** au projet `matw-pepinieres` (Production, Preview, Development).
+3. (Conseillé pour les photos) Toujours dans **Storage** : **Create** → **Blob** → **Connect** au projet.
+4. Onglet **Deployments** → sur le dernier déploiement, menu **⋯** → **Redeploy**.
 
 Au premier lancement, l'appli enregistre le recensement du 16/12/2026 comme point de départ
 (papayer 350, citronnier 288, oranger 288, avocatier 186, corossolier 122).
+Le tableau de bord se met à jour tout seul toutes les 15 secondes sur chaque téléphone ouvert.
 
 ## 2. Mettre le site en ligne sur Vercel
 
 1. <https://vercel.com/new> → **Import Git Repository** → choisis `matw-pepinieres`.
 2. Framework : **Other**. Les autres réglages viennent de `vercel.json` (dossier publié : `www`). → **Deploy**.
 3. Chaque commit sur `main` remet le site à jour tout seul.
-4. Dans Firebase → Authentication → **Settings → Authorized domains**, ajoute l'adresse Vercel (ex. `matw-pepinieres.vercel.app`).
 
 Sur Android, le site peut aussi s'installer depuis Chrome : menu ⋮ → **Installer l'application**.
 
 ## 3. L'APK Android
 
-À chaque commit sur `main`, l'onglet **Actions** construit l'APK (environ 5 minutes)
+L'APK ouvre le site Vercel (`https://matw-pepinieres.vercel.app`) en plein écran : il est donc toujours à jour,
+sans réinstaller. À chaque commit sur `main`, l'onglet **Actions** construit l'APK (environ 5 minutes)
 et le met dans **Releases** : télécharge `MATW-Pepinieres.apk` sur le téléphone et ouvre-le
 (il faut autoriser « Installer des applis inconnues » pour Chrome ou le gestionnaire de fichiers).
 
@@ -54,9 +50,9 @@ npm run android:apk   # → android/app/build/outputs/apk/debug/app-debug.apk
 | Chemin | Rôle |
 |---|---|
 | `www/index.html` | L'appli (formulaire, tableau de bord, photos, discussion, FR/EN) |
-| `www/config.js` | Configuration Firebase, numéro WhatsApp, recensement de départ |
+| `www/config.js` | Numéro WhatsApp, lien du groupe |
+| `api/` | Serveur : fiches, photos, messages (Upstash Redis, Vercel Blob) |
 | `www/img/` | Logo et photos de la ferme |
-| `firestore.rules` | Règles de sécurité à coller dans la console Firebase |
 | `capacitor.config.json`, `assets/` | Projet Android (nom, identifiant, icône, écran de démarrage) |
 | `.github/workflows/android.yml` | Construction automatique de l'APK |
 | `vercel.json` | Déploiement Vercel du dossier `www/` |

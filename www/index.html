@@ -45,6 +45,7 @@ header p{margin:2px 0 0;color:#CDE8F7;font-size:15px}
 .dot.on{background:#5CE08F;box-shadow:0 0 0 4px rgba(92,224,143,.25)}
 nav{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
 nav a{flex:none;color:#E6F1F8;text-decoration:none;font-weight:800;font-family:Nunito,sans-serif;padding:12px 16px;border-radius:12px 12px 0 0;min-height:44px}
+@media(max-width:600px){nav a{padding:12px 11px;font-size:15px}}
 nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 </style>
 <header>
@@ -409,7 +410,7 @@ const ro=new ResizeObserver(()=>{if(location.hash==="#tableau")draw()});ro.obser
 /* photos */
 let phF="Toutes";
 function renderGal(){
- const all=pics.map(p=>({id:p.id,src:p.img,r:p}));
+ const all=pics.map(p=>({id:p.id,src:p.url||p.img,r:p}));
  $("phFilters").innerHTML=["Toutes",...SP.map(s=>s[0])].map(n=>`<button type="button" aria-pressed="${n===phF}" data-f="${n}">${n==="Toutes"?tr("Toutes","All"):dv(n)}</button>`).join("");
  const list=all.filter(x=>phF==="Toutes"||x.r.espece===phF);
  $("gal").innerHTML=list.length?list.map((x,i)=>`<figure class="ph" style="margin:0"><button type="button" data-i="${i}"><img loading="lazy" src="${esc(x.src)}" alt="${tr("Photo","Photo")} ${esc(dv(x.r.espece))} ${esc(fmtD(x.r.date))}"></button><div><b>${esc(dv(x.r.espece))}</b> · ${tag(x.r.etat)}<br><span class="muted">${esc(fmtD(x.r.date))}${x.r.agent?" · "+esc(x.r.agent):""}</span></div></figure>`).join(""):`<p class="muted">${phF==="Toutes"?tr("Aucune photo pour l'instant.","No photos yet."):tr(`Aucune photo pour ${dv(phF)} pour l'instant.`,`No ${dv(phF)} photos yet.`)}</p>`;
@@ -449,7 +450,7 @@ $("form").addEventListener("submit",async e=>{e.preventDefault();
  try{
   const photos=[];
   const date=$("f-date").value||today(),espece=$("f-espece").value,etat=document.querySelector("input[name=etat]:checked")?.value||"bon",agent=$("f-agent").value.trim().slice(0,60);
-  for(let i=0;i<files.length;i++){btn.textContent=tr(`Envoi de la photo ${i+1} sur ${files.length}…`,`Uploading photo ${i+1} of ${files.length}…`);const img=await shrink(files[i]);const ref=await fb.add("photos",{img,espece,date,etat,agent,note:$("f-note").value.trim().slice(0,300),ts:Date.now()});photos.push(ref.id)}
+  for(let i=0;i<files.length;i++){btn.textContent=tr(`Envoi de la photo ${i+1} sur ${files.length}…`,`Uploading photo ${i+1} of ${files.length}…`);const img=await shrink(files[i]);const ref=await fb.add("photos",{img,espece,date,etat,agent,note:$("f-note").value.trim().slice(0,300)});photos.push(ref.id)}
   btn.textContent=tr("Enregistrement…","Saving…");
   const r={date,espece,vivants:+viv,morts:+$("f-morts").value||0,nouveaux:+$("f-nouveaux").value||0,
    hauteur:$("f-hauteur").value===""?null:+$("f-hauteur").value,etat,
@@ -463,7 +464,7 @@ $("form").addEventListener("submit",async e=>{e.preventDefault();
   ["f-vivants","f-hauteur","f-note"].forEach(i=>$(i).value="");$("f-morts").value=0;$("f-nouveaux").value=0;
   document.querySelectorAll("#pbs input,#acs input").forEach(x=>x.checked=false);$("e-bon").checked=true;
   $("f-photo").value="";files=[];$("thumbs").innerHTML="";
- }catch(err){m.innerHTML=ko(err?.code==="resource-exhausted"?tr("Le quota gratuit du jour est atteint : réessaie demain ou préviens le responsable.","Today's free quota is used up: try tomorrow or tell the manager."):err?.code==="permission-denied"?tr("Enregistrement refusé par la base : vérifie les règles Firestore.","Saving refused by the database: check the Firestore rules."):tr("Échec de l'enregistrement : ","Saving failed: ")+(err?.message||err))}
+ }catch(err){m.innerHTML=ko(err?.code===400?tr("Fiche refusée : vérifie les champs.","Report refused: check the fields."):tr("Échec de l'enregistrement : ","Saving failed: ")+(err?.message||err))}
  finally{btn.disabled=false;btn.textContent=sendLbl()}
 });
 
@@ -492,26 +493,26 @@ $("langSw").addEventListener("click",e=>{const b=e.target.closest("button[data-l
 /* connect */
 function setLive(on,f,e){live=[on,f,e];$("dot").classList.toggle("on",on);$("liveTxt").textContent=tr(f,e)}
 setLang(lang);show();
-(async()=>{
- const c=CFG.firebase||{};
- if(!c.apiKey||String(c.apiKey).includes("A_REMPLIR")){setLive(false,"Base non configurée : remplis config.js","Database not set up: fill in config.js");return}
- const timer=setTimeout(()=>setLive(false,"Connexion lente…","Slow connection…"),10000);
+/* server: Vercel functions in /api, data in Upstash Redis */
+const API=(CFG.api||"").replace(/\/$/,"");
+fb={async add(col,data){const r=await fetch(`${API}/api/${col}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+ if(!r.ok){const e=new Error(r.status===503?tr("La base n'est pas encore branchée dans Vercel.","The database is not connected in Vercel yet."):r.status===413?tr("Photo trop lourde.","Photo too large."):"HTTP "+r.status);e.code=r.status;throw e}
+ const d=await r.json();setTimeout(poll,300);return d}};
+let ver=null,busy=false;
+async function poll(){
+ if(busy||document.hidden)return;busy=true;
  try{
-  const V="10.12.2",B=`https://www.gstatic.com/firebasejs/${V}/`;
-  const [{initializeApp},A,F]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
-  const app=initializeApp(c);
-  await A.signInAnonymously(A.getAuth(app));
-  const db=F.getFirestore(app);
-  fb={add:(col,data)=>F.addDoc(F.collection(db,col),data)};
-  const hm=()=>new Date().toLocaleTimeString(loc(),{hour:"2-digit",minute:"2-digit"});
-  let seeded=false;
-  F.onSnapshot(F.query(F.collection(db,"suivis"),F.orderBy("ts","desc"),F.limit(1000)),s=>{clearTimeout(timer);rows=s.docs.map(d=>d.data());
-   if(s.empty&&!s.metadata.fromCache&&!seeded&&Array.isArray(CFG.recensement)){seeded=true;CFG.recensement.forEach(x=>F.setDoc(F.doc(db,"suivis","recensement-"+slug(x.espece)),{nouveaux:0,morts:0,hauteur:null,etat:"bon",problemes:[],travaux:[],photos:[],agent:"Visite MATW",note:"Recensement de la visite / Census from the visit",...x}).catch(()=>{}))}
-   render();const t=hm();setLive(true,"En direct · "+t,"Live · "+t)},e=>{clearTimeout(timer);setLive(false,"Données indisponibles","Data unavailable");console.error(e)});
-  F.onSnapshot(F.query(F.collection(db,"messages"),F.orderBy("ts","desc"),F.limit(200)),s=>{msgs=s.docs.map(d=>d.data()).reverse();renderChat()},e=>console.error(e));
-  F.onSnapshot(F.query(F.collection(db,"photos"),F.orderBy("ts","desc"),F.limit(60)),s=>{pics=s.docs.map(d=>({id:d.id,...d.data()}));pics.forEach(p=>picMap.set(p.id,p.img));renderGal();renderChat()},e=>console.error(e));
- }catch(e){clearTimeout(timer);console.error(e);setLive(false,"Connexion impossible à la base","Cannot reach the database")}
-})();
+  const r=await fetch(`${API}/api/etat${ver!=null?"?v="+encodeURIComponent(ver):""}`,{cache:"no-store"});
+  if(r.status===503){setLive(false,"Base non branchée : ajoute Upstash Redis dans Vercel","Database not connected: add Upstash Redis in Vercel");return}
+  if(!r.ok)throw new Error(r.status);
+  const d=await r.json();
+  if(!d.same){ver=d.v;rows=d.suivis||[];msgs=[...(d.messages||[])].reverse();pics=d.photos||[];pics.forEach(p=>picMap.set(p.id,p.url));render();renderChat();renderGal()}
+  const t=new Date().toLocaleTimeString(loc(),{hour:"2-digit",minute:"2-digit"});setLive(true,"En direct · "+t,"Live · "+t);
+ }catch(e){console.error(e);setLive(false,"Connexion impossible au serveur","Cannot reach the server")}
+ finally{busy=false}
+}
+poll();setInterval(poll,15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 }
 </script>
 </body>

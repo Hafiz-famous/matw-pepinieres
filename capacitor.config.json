@@ -2,5 +2,8 @@
   "appId": "org.matw.pepinieres",
   "appName": "MATW Pépinières",
   "webDir": "www",
-  "android": { "allowMixedContent": false }
+  "server": {
+    "url": "https://matw-pepinieres.vercel.app",
+    "cleartext": false
+  }
 }
