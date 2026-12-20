@@ -1,0 +1,8 @@
+{
+  "installCommand": "echo pas-d-installation",
+  "buildCommand": "echo site-statique",
+  "outputDirectory": "www",
+  "headers": [
+    { "source": "/config.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+  ]
+}

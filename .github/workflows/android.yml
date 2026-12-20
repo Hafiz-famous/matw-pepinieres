@@ -1,0 +1,52 @@
+name: APK Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Préparer le projet Android (icône, écran de démarrage, fichiers web)
+        run: npm run android:prepare
+
+      - name: Compiler l'APK
+        run: |
+          chmod +x android/gradlew
+          cd android && ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../MATW-Pepinieres.apk
+
+      - name: Garder l'APK dans l'exécution
+        uses: actions/upload-artifact@v4
+        with:
+          name: MATW-Pepinieres-apk
+          path: MATW-Pepinieres.apk
+
+      - name: Publier l'APK dans les Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: MATW Pépinières – APK n° ${{ github.run_number }}
+          body: APK Android de l'appli de suivi des pépinières. Télécharge MATW-Pepinieres.apk et ouvre-le sur le téléphone.
+          files: MATW-Pepinieres.apk
+          make_latest: true

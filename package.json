@@ -1,0 +1,18 @@
+{
+  "name": "matw-pepinieres",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Suivi des pépinières de la Ferme MATW de Tsévié (web + Android)",
+  "scripts": {
+    "android:prepare": "npx cap add android && npx capacitor-assets generate --android && npx cap sync android",
+    "android:apk": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.1.2",
+    "@capacitor/core": "6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "3.0.5",
+    "@capacitor/cli": "6.1.2"
+  }
+}

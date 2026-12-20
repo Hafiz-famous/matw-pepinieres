@@ -1,0 +1,6 @@
+{
+  "appId": "org.matw.pepinieres",
+  "appName": "MATW Pépinières",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

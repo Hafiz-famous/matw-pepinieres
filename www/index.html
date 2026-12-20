@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi des pépinières MATW</title>
+<meta name="description" content="Suivi des pépinières de la Ferme MATW de Tsévié / MATW Tsévié farm nursery monitoring">
+<meta name="theme-color" content="#0D5F8C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6FAFC,#0C1C28);--card:light-dark(#FFFFFF,#132A3A);--ink:light-dark(#0F2E44,#E6F1F8);--mut:light-dark(#4E6577,#9DB4C4);--line:light-dark(#DCE8F0,#24405A);--blue:#1A8BC9;--deep:light-dark(#0D5F8C,#7CC4EC);--tint:light-dark(#EEF7FC,#183549);--ok:light-dark(#1E7A46,#5CC98A);--warn:light-dark(#B26A00,#F2B347);--bad:light-dark(#C0392B,#F07A6C);--wa:#1FA855}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Nunito,system-ui,sans-serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.muted{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#0D5F8C;color:#fff;padding:18px 0 0}
+header .top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+@media(max-width:600px){.logo{width:48px!important;height:48px!important}header p{font-size:13px}.right{margin-left:0;width:100%;justify-content:space-between}}
+.logo{width:64px;height:64px;border-radius:16px;background:#fff;padding:4px;flex:none;object-fit:contain}
+header h1{font-size:clamp(24px,5vw,36px);font-weight:900}
+header p{margin:2px 0 0;color:#CDE8F7;font-size:15px}
+.right{margin-left:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.live{display:flex;align-items:center;gap:8px;font-size:14px;color:#CDE8F7}
+.dot{width:10px;height:10px;border-radius:50%;background:#9DB4C4}
+.lang{display:flex;border:1.5px solid rgba(255,255,255,.5);border-radius:12px;overflow:hidden}
+.lang button{min-width:48px;min-height:44px;border:0;background:transparent;color:#fff;font-weight:800;font-family:Nunito,sans-serif}
+.lang button[aria-pressed=true]{background:#fff;color:#0D5F8C}
+.dot.on{background:#5CE08F;box-shadow:0 0 0 4px rgba(92,224,143,.25)}
+nav{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
+nav a{flex:none;color:#E6F1F8;text-decoration:none;font-weight:800;font-family:Nunito,sans-serif;padding:12px 16px;border-radius:12px 12px 0 0;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <img class="logo" src="img/logo.png" alt="Logo MATW Project">
+   <div style="flex:1 1 220px">
+    <h1>Suivi des pépinières</h1>
+    <p>Ferme MATW de Tsévié · papayer, citronnier, oranger, avocatier, corossolier</p>
+   </div>
+   <div class="right"><div class="live"><span class="dot" id="dot"></span><span id="liveTxt">Connexion…</span></div>
+   <div class="lang" id="langSw" role="group" aria-label="Langue / Language"><button type="button" data-l="fr" aria-pressed="true">FR</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></div>
+  </div>
+  <nav aria-label="Sections">
+   <a href="#saisie" data-v="saisie">Saisie</a>
+   <a href="#tableau" data-v="tableau">Tableau</a>
+   <a href="#photos" data-v="photos">Photos</a>
+   <a href="#discussion" data-v="discussion">Discussion</a>
+  </nav>
+ </div>
+</header>
+
+<style>
+main{padding:22px 0 60px}
+section.view{display:none}section.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+label.f{display:block;font-weight:700;margin:0 0 6px}
+.field{margin-bottom:16px}
+input[type=text],input[type=number],input[type=date],input[type=tel],input[type=url],select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}
+textarea{min-height:90px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);font-weight:600;cursor:pointer}
+.chips input{width:18px;height:18px;accent-color:var(--blue)}
+.chips label:has(input:checked){border-color:var(--blue);background:var(--tint)}
+.etat label:has(input[value=bon]:checked){border-color:var(--ok);color:var(--ok)}
+.etat label:has(input[value=moyen]:checked){border-color:var(--warn);color:var(--warn)}
+.etat label:has(input[value=mauvais]:checked){border-color:var(--bad);color:var(--bad)}
+.n3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:14px;border:0;background:var(--blue);color:#fff;font-weight:800;font-family:Nunito,sans-serif;font-size:17px;text-decoration:none}
+.btn.wa{background:var(--wa)}
+.btn.ghost{background:transparent;color:var(--deep);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.55;cursor:default}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:10px}
+.msg{padding:12px 14px;border-radius:12px;margin-top:14px;font-weight:600}
+.msg.ok{background:light-dark(#E5F5EC,#173A28);color:var(--ok)}
+.msg.err{background:light-dark(#FBE9E7,#3A1C19);color:var(--bad)}
+.side h2{font-size:22px;margin-bottom:8px}
+.side ol{padding-left:20px;margin:8px 0 0}
+.side li{margin-bottom:6px}
+</style>
+<main class="wrap">
+
+<section class="view" id="v-saisie">
+ <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start">
+  <form class="card" id="form" novalidate>
+   <h2 style="font-size:26px;margin-bottom:16px">Nouvelle observation</h2>
+   <div class="grid2" style="gap:10px">
+    <div class="field"><label class="f" for="f-date">Date</label><input type="date" id="f-date" required></div>
+    <div class="field"><label class="f" for="f-espece">Pépinière</label>
+     <select id="f-espece" required></select></div>
+   </div>
+   <div class="field">
+    <span class="f" style="display:block;font-weight:700;margin-bottom:6px">Nombre de plants</span>
+    <div class="n3">
+     <div><label class="muted" for="f-vivants" style="font-size:14px">Vivants</label><input type="number" id="f-vivants" min="0" inputmode="numeric" required></div>
+     <div><label class="muted" for="f-morts" style="font-size:14px">Morts</label><input type="number" id="f-morts" min="0" inputmode="numeric" value="0"></div>
+     <div><label class="muted" for="f-nouveaux" style="font-size:14px">Nouveaux</label><input type="number" id="f-nouveaux" min="0" inputmode="numeric" value="0"></div>
+    </div>
+    <div class="muted" id="prevHint" style="font-size:14px;margin-top:6px"></div>
+   </div>
+   <div class="field"><label class="f" for="f-hauteur">Hauteur moyenne (cm, facultatif)</label><input type="number" id="f-hauteur" min="0" inputmode="decimal"></div>
+   <div class="field"><span class="f" style="display:block;font-weight:700;margin-bottom:6px">État général</span>
+    <div class="chips etat">
+     <label><input type="radio" name="etat" id="e-bon" value="bon" checked> Bon</label>
+     <label><input type="radio" name="etat" id="e-moyen" value="moyen"> Moyen</label>
+     <label><input type="radio" name="etat" id="e-mauvais" value="mauvais"> Mauvais</label>
+    </div></div>
+   <div class="field"><span class="f" style="display:block;font-weight:700;margin-bottom:6px">Problèmes vus</span><div class="chips" id="pbs"></div></div>
+   <div class="field"><span class="f" style="display:block;font-weight:700;margin-bottom:6px">Travaux faits</span><div class="chips" id="acs"></div></div>
+   <div class="field"><label class="f" for="f-note">Observation</label><textarea id="f-note" placeholder="Ce que tu as vu, ce qu'il faut acheter, une question…"></textarea></div>
+   <div class="field" id="photoField"><label class="f" for="f-photo">Photos de l'état des plants</label>
+    <input type="file" id="f-photo" accept="image/*" multiple>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="muted" id="photoNote" style="font-size:14px;margin-top:6px"></div></div>
+   <div class="field"><label class="f" for="f-agent">Ton nom</label><input type="text" id="f-agent" autocomplete="name"></div>
+   <button class="btn" type="submit" id="send" style="width:100%">Enregistrer l'observation</button>
+   <div id="formMsg"></div>
+   <div id="waAfter" style="margin-top:12px"></div>
+  </form>
+  <aside class="card side">
+   <figure><img src="img/pepi_sacs.jpg" alt="Jeunes arbres fruitiers en sacs recyclés"><figcaption class="strip" style="all:unset;position:absolute;left:0;right:0;bottom:0;padding:22px 12px 8px;background:linear-gradient(transparent,rgba(5,25,40,.8));color:#fff;font-weight:700;font-size:14px">Jeunes arbres fruitiers en sacs recyclés</figcaption></figure>
+   <h2>Comment ça marche</h2>
+   <ol>
+    <li>Le jardinier remplit une fiche par pépinière, au moins une fois par semaine.</li>
+    <li>Il prend 1 à 3 photos des plants.</li>
+    <li>Le responsable voit tout de suite le tableau de bord se mettre à jour, sur son téléphone ou son ordinateur.</li>
+    <li>Le bouton vert envoie le résumé sur WhatsApp.</li>
+   </ol>
+   <h2 style="margin-top:20px">Dernière fiche par pépinière</h2>
+   <div id="lastList" class="muted">Chargement…</div>
+  </aside>
+ </div>
+</section>
+
+<style>
+.strip{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:18px}
+.strip figure{margin:0;position:relative;border-radius:16px;overflow:hidden;height:190px}
+.strip img{width:100%;height:100%;object-fit:cover;display:block}
+.strip figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 8px;background:linear-gradient(transparent,rgba(5,25,40,.8));color:#fff;font-weight:700;font-size:14px}
+@media(max-width:600px){.strip{grid-template-columns:1fr 1fr}.strip figure:first-child{grid-column:1/-1}.strip figure{height:140px}}
+.side figure{margin:0 0 16px;border-radius:14px;overflow:hidden;position:relative}
+.side figure img{width:100%;height:180px;object-fit:cover;display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;margin-bottom:18px}
+.kpi b{display:block;font:900 clamp(34px,6vw,48px)/1 Nunito,sans-serif}
+.kpi span{color:var(--mut);font-size:15px}
+.sp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-bottom:18px}
+.sp .card{padding:16px}
+.sp h3{font-size:19px;display:flex;align-items:center;gap:8px}
+.sw{width:12px;height:12px;border-radius:4px;flex:none}
+.sp .n{font:900 34px/1.1 Nunito,sans-serif;margin-top:6px}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--tint)}
+.tag.bon{color:var(--ok)}.tag.moyen{color:var(--warn)}.tag.mauvais{color:var(--bad)}
+.bar{height:8px;border-radius:4px;background:var(--tint);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px}
+#chart{width:100%;height:280px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin-top:8px}
+.legend span{display:flex;align-items:center;gap:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:700;font-size:14px}
+.alert{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.alert:last-child{border:0}
+h2.sec{font-size:24px;margin:26px 0 12px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<section class="view" id="v-tableau">
+ <h2 style="font-size:clamp(26px,4vw,36px);margin-bottom:6px" id="headline">Évolution des pépinières</h2>
+ <p class="muted" id="subline" style="margin:0 0 18px">Les chiffres se mettent à jour dès qu'une fiche est enregistrée.</p>
+ <div class="strip">
+  <figure><img src="img/papayeraie.jpg" alt="La grande papayeraie de la ferme"><figcaption>La grande papayeraie</figcaption></figure>
+  <figure><img src="img/pepi_ombriere.jpg" alt="Pépinière sous ombrière"><figcaption>Pépinière sous ombrière</figcaption></figure>
+  <figure><img src="img/recolte.jpg" alt="Récolte de papayes"><figcaption>Récolte de papayes</figcaption></figure>
+ </div>
+ <div class="kpis">
+  <div class="card kpi"><b id="k-total">–</b><span>plants vivants aujourd'hui</span></div>
+  <div class="card kpi"><b id="k-delta">–</b><span>depuis le premier recensement</span></div>
+  <div class="card kpi"><b id="k-morts">–</b><span>plants morts signalés</span></div>
+  <div class="card kpi"><b id="k-fiches">–</b><span>fiches enregistrées</span></div>
+ </div>
+ <div class="sp" id="spCards"></div>
+ <div class="card">
+  <h3 style="font-size:20px">Plants vivants au fil du temps</h3>
+  <svg id="chart" role="img" aria-label="Évolution du nombre de plants vivants par pépinière"></svg>
+  <div class="legend" id="legend"></div>
+ </div>
+ <div class="grid2" style="margin-top:18px;align-items:start">
+  <div class="card"><h3 style="font-size:20px;margin-bottom:6px">À surveiller</h3><div id="alerts" class="muted">Rien à signaler.</div></div>
+  <div class="card"><h3 style="font-size:20px;margin-bottom:6px">Travaux des 14 derniers jours</h3><div id="works" class="muted">Aucun travail noté.</div></div>
+ </div>
+ <h2 class="sec">Toutes les fiches</h2>
+ <div class="card" style="padding:6px 14px">
+  <table class="stack"><thead><tr><th>Date</th><th>Pépinière</th><th>Vivants</th><th>Morts</th><th>État</th><th>Observation</th><th>Par</th></tr></thead><tbody id="rows"></tbody></table>
+ </div>
+</section>
+
+<style>
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filters button{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:700}
+.filters button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px}
+.ph{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ph button{display:block;width:100%;padding:0;border:0;background:none}
+.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.ph div{padding:10px 12px;font-size:14px}
+dialog{border:0;border-radius:18px;padding:0;max-width:min(96vw,900px);background:var(--card);color:var(--ink)}
+dialog img{display:block;max-width:100%;max-height:75vh;margin:0 auto}
+dialog::backdrop{background:rgba(5,20,30,.75)}
+</style>
+<section class="view" id="v-photos">
+ <h2 style="font-size:clamp(26px,4vw,36px);margin-bottom:6px">L'état des plants en photos</h2>
+ <p class="muted" style="margin:0 0 16px">Les photos prises avec les fiches, de la plus récente à la plus ancienne.</p>
+ <div class="filters" id="phFilters"></div>
+ <div class="gal" id="gal"><p class="muted">Aucune photo pour l'instant.</p></div>
+ <dialog id="dlg"><img id="dlgImg" alt=""><div style="padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span id="dlgTxt" style="flex:1"></span><button class="btn ghost" id="dlgClose" type="button">Fermer</button></div></dialog>
+</section>
+
+<style>
+.chat{display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow-y:auto;padding:4px}
+.bub{max-width:min(85%,560px);padding:10px 14px;border-radius:16px;background:var(--tint)}
+.bub.me{align-self:flex-end;background:light-dark(#D6EFFB,#1D4A66)}
+.bub small{display:block;color:var(--mut);font-size:13px;margin-bottom:2px}
+.bub img{display:block;max-width:220px;border-radius:10px;margin-top:6px}
+.bub.sys{background:transparent;border:1.5px dashed var(--line)}
+.compose{display:flex;gap:8px;margin-top:12px}
+.compose input[type=text]{flex:1}
+.wabox{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+</style>
+<section class="view" id="v-discussion">
+ <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start">
+  <div class="card">
+   <h2 style="font-size:26px;margin-bottom:4px">Discussion de l'équipe</h2>
+   <p class="muted" style="margin:0 0 12px;font-size:15px">Questions, demandes de matériel, réponses du responsable. Chaque fiche enregistrée apparaît aussi ici.</p>
+   <div class="chat" id="chat"><p class="muted">Aucun message pour l'instant.</p></div>
+   <form class="compose" id="chatForm">
+    <label for="c-text" style="position:absolute;left:-9999px">Message</label>
+    <input type="text" id="c-text" placeholder="Écrire un message…" autocomplete="off">
+    <button class="btn" type="submit" id="c-send">Envoyer</button>
+   </form>
+   <div id="chatMsg"></div>
+  </div>
+  <div class="card">
+   <h2 style="font-size:24px;margin-bottom:6px">WhatsApp</h2>
+   <p class="muted" style="margin:0 0 12px;font-size:15px">Ouvre WhatsApp avec le résumé du jour déjà écrit : il ne reste qu'à appuyer sur Envoyer.</p>
+   <div class="wabox">
+    <a class="btn wa" id="waDay" href="https://wa.me/" target="_blank" rel="noopener">Envoyer le résumé du jour</a>
+    <a class="btn ghost" id="waGroup" href="#" target="_blank" rel="noopener" hidden>Ouvrir le groupe WhatsApp</a>
+   </div>
+   <p class="muted" id="waTo" style="font-size:14px;margin:10px 0 0"></p>
+  </div>
+ </div>
+</section>
+</main>
+
+<script type="module">
+{
+const SP=[["Papayer","#E07A1F"],["Citronnier","#B89B00"],["Oranger","#D9482B"],["Avocatier","#2E8B3E"],["Corossolier","#1A8BC9"]];
+const COL=Object.fromEntries(SP);
+const PBS=["Feuilles jaunes","Taches / champignons","Insectes / cochenilles","Manque d'eau","Trop d'eau","Plants fanés","Sachets abîmés","Mauvaises herbes"];
+const ACS=["Arrosage","Désherbage","Fumure / compost","Traitement","Repiquage","Greffage","Paillage","Ombrière réparée"];
+/* English for stored French values */
+const EN={Papayer:"Papaya",Citronnier:"Lemon",Oranger:"Orange",Avocatier:"Avocado",Corossolier:"Soursop",
+ bon:"good",moyen:"fair",mauvais:"poor",
+ "Feuilles jaunes":"Yellow leaves","Taches / champignons":"Spots / fungus","Insectes / cochenilles":"Insects / mealybugs","Manque d'eau":"Too little water","Trop d'eau":"Too much water","Plants fanés":"Wilted plants","Sachets abîmés":"Damaged bags","Mauvaises herbes":"Weeds",
+ "Arrosage":"Watering","Désherbage":"Weeding","Fumure / compost":"Manure / compost","Traitement":"Treatment","Repiquage":"Transplanting","Greffage":"Grafting","Paillage":"Mulching","Ombrière réparée":"Shade net repaired"};
+const FRV={bon:"bon",moyen:"moyen",mauvais:"mauvais"};
+/* English for the page's fixed French text */
+const UI={"Suivi des pépinières":"Nursery monitoring","Ferme MATW de Tsévié · papayer, citronnier, oranger, avocatier, corossolier":"MATW Farm, Tsévié · papaya, lemon, orange, avocado, soursop",
+ "Saisie":"Entry","Tableau":"Dashboard","Discussion":"Chat","Nouvelle observation":"New observation","Pépinière":"Nursery","Nombre de plants":"Number of plants",
+ "Vivants":"Alive","Morts":"Dead","Nouveaux":"New","Hauteur moyenne (cm, facultatif)":"Average height (cm, optional)","État général":"Overall condition",
+ "Bon":"Good","Moyen":"Fair","Mauvais":"Poor","Problèmes vus":"Problems seen","Travaux faits":"Work done","Observation":"Notes",
+ "Photos de l'état des plants":"Photos of the plants","Ton nom":"Your name","Comment ça marche":"How it works",
+ "Le jardinier remplit une fiche par pépinière, au moins une fois par semaine.":"The gardener fills in one report per nursery, at least once a week.",
+ "Il prend 1 à 3 photos des plants.":"He takes 1 to 3 photos of the plants.",
+ "Le responsable voit tout de suite le tableau de bord se mettre à jour, sur son téléphone ou son ordinateur.":"The manager sees the dashboard update straight away, on phone or computer.",
+ "Le bouton vert envoie le résumé sur WhatsApp.":"The green button sends the summary on WhatsApp.",
+ "Dernière fiche par pépinière":"Latest report per nursery","Chargement…":"Loading…",
+ "plants vivants aujourd'hui":"plants alive today","depuis le premier recensement":"since the first count","plants morts signalés":"dead plants reported","fiches enregistrées":"reports saved",
+ "Plants vivants au fil du temps":"Live plants over time","À surveiller":"Watch list","Travaux des 14 derniers jours":"Work in the last 14 days",
+ "Toutes les fiches":"All reports","État":"Condition","Par":"By","L'état des plants en photos":"The plants in photos",
+ "Les photos prises avec les fiches, de la plus récente à la plus ancienne.":"Photos taken with the reports, newest first.","Fermer":"Close",
+ "Discussion de l'équipe":"Team chat","Questions, demandes de matériel, réponses du responsable. Chaque fiche enregistrée apparaît aussi ici.":"Questions, equipment requests, the manager's answers. Every saved report also appears here.",
+ "Message":"Message","Envoyer":"Send","Ouvre WhatsApp avec le résumé du jour déjà écrit : il ne reste qu'à appuyer sur Envoyer.":"Opens WhatsApp with today's summary already written: just press Send.",
+ "Envoyer le résumé du jour":"Send today's summary","Ouvrir le groupe WhatsApp":"Open the WhatsApp group","Réglages WhatsApp (responsable)":"WhatsApp settings (manager)",
+ "Numéro du responsable (avec l'indicatif, ex. 228 90 00 00 00)":"Manager's number (with country code, e.g. 228 90 00 00 00)","Lien du groupe WhatsApp (facultatif)":"WhatsApp group link (optional)",
+ "Enregistrer les réglages":"Save settings","La grande papayeraie":"The main papaya orchard","Pépinière sous ombrière":"Nursery under shade net","Récolte de papayes":"Papaya harvest","Jeunes arbres fruitiers en sacs recyclés":"Young fruit trees in recycled bags","Ce que tu as vu, ce qu'il faut acheter, une question…":"What you saw, what to buy, a question…","Écrire un message…":"Write a message…"};
+const $=i=>document.getElementById(i);
+const LS={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let lang=LS.get("matw-lang")==="en"?"en":"fr";
+const tr=(f,e)=>lang==="en"?e:f;
+const dv=x=>lang==="en"?(EN[x]??x):(FRV[x]??x);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug=s=>s.normalize("NFD").replace(/[^\w]/g,"").toLowerCase();
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fmtD=s=>{if(!s)return"";const[y,m,d]=s.split("-");return d+"/"+m+"/"+y};
+const loc=()=>lang==="en"?"en-GB":"fr-FR";
+const fmtN=n=>Number(n||0).toLocaleString(loc());
+const fmtT=t=>new Date(t).toLocaleString(loc(),{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+
+/* fixed text: remember the French, swap to English on demand */
+const tnodes=[],phs=[];
+(function scan(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)?2:1});let n;
+ while(n=w.nextNode()){const k=n.nodeValue.trim();if(UI[k])tnodes.push([n,n.nodeValue,n.nodeValue.replace(k,UI[k])])}
+ document.querySelectorAll("[placeholder]").forEach(e=>{const k=e.placeholder;if(UI[k])phs.push([e,k,UI[k]])})})();
+
+/* form setup */
+function chips(){
+ const keep=new Set([...document.querySelectorAll("#pbs input:checked,#acs input:checked")].map(x=>x.id));
+ $("pbs").innerHTML=PBS.map(p=>`<label><input type="checkbox" id="pb-${slug(p)}" value="${esc(p)}"${keep.has("pb-"+slug(p))?" checked":""}> ${esc(dv(p))}</label>`).join("");
+ $("acs").innerHTML=ACS.map(p=>`<label><input type="checkbox" id="ac-${slug(p)}" value="${esc(p)}"${keep.has("ac-"+slug(p))?" checked":""}> ${esc(dv(p))}</label>`).join("");
+ const sel=$("f-espece").value;$("f-espece").innerHTML=SP.map(([n])=>`<option value="${n}">${dv(n)}</option>`).join("");if(sel)$("f-espece").value=sel}
+chips();
+$("f-date").value=today();
+const savedName=LS.get("matw-nom");if(savedName&&!$("f-agent").value)$("f-agent").value=savedName;
+
+/* state */
+const CFG=window.MATW_CONFIG||{};
+let rows=[],msgs=[],pics=[],cfg={whatsapp:CFG.whatsapp||"",groupe:CFG.groupeWhatsapp||""},fb=null,files=[],live=[false,"Connexion…","Connecting…"];
+const picMap=new Map();
+/* views */
+const VIEWS=["saisie","tableau","photos","discussion"];
+function show(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"saisie";
+ VIEWS.forEach(x=>$("v-"+x).classList.toggle("on",x===v));
+ document.querySelectorAll("nav a").forEach(a=>a.dataset.v===v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+ if(v==="tableau")draw();if(v==="discussion")scrollChat()}
+addEventListener("hashchange",show);
+
+const ord=(a,b)=>(a.date+a.ts)<(b.date+b.ts)?-1:1;
+function latestBy(){const m={};for(const r of [...rows].sort(ord))m[r.espece]=r;return m}
+function firstBy(){const m={};for(const r of [...rows].sort(ord))if(!m[r.espece])m[r.espece]=r;return m}
+const tag=e=>`<span class="tag ${esc(e)}">${esc(dv(e))}</span>`;
+
+function render(){
+ const L=latestBy(),F=firstBy();
+ const tot=SP.reduce((s,[n])=>s+(L[n]?.vivants||0),0);
+ const tot0=SP.reduce((s,[n])=>s+(F[n]?.vivants||0),0);
+ const morts=rows.reduce((s,r)=>s+(+r.morts||0),0);
+ $("k-total").textContent=rows.length?fmtN(tot):"–";
+ const d=tot-tot0;$("k-delta").textContent=rows.length?(d>0?"+":"")+fmtN(d):"–";
+ $("k-delta").style.color=d<0?"var(--bad)":d>0?"var(--ok)":"";
+ $("k-morts").textContent=rows.length?fmtN(morts):"–";
+ $("k-fiches").textContent=fmtN(rows.length);
+ const bad=SP.filter(([n])=>L[n]?.etat==="mauvais").map(([n])=>dv(n));
+ $("headline").textContent=!rows.length?tr("Évolution des pépinières","Nursery progress"):bad.length?tr(`${bad.join(", ")} : pépinière${bad.length>1?"s":""} en mauvais état`,`${bad.join(", ")}: nurser${bad.length>1?"ies":"y"} in poor condition`):tr(`${fmtN(tot)} plants vivants en pépinière`,`${fmtN(tot)} plants alive in the nurseries`);
+ const lastTs=rows.reduce((m,r)=>Math.max(m,r.ts||0),0);
+ $("subline").textContent=lastTs?tr(`Dernière fiche reçue le ${fmtT(lastTs)}. Les chiffres se mettent à jour dès qu'une fiche est enregistrée.`,`Latest report received ${fmtT(lastTs)}. Figures update as soon as a report is saved.`):tr("Aucune fiche pour l'instant : la première fiche enregistrée apparaîtra ici.","No reports yet: the first saved report will appear here.");
+ const max=Math.max(1,...SP.map(([n])=>Math.max(L[n]?.vivants||0,F[n]?.vivants||0)));
+ $("spCards").innerHTML=SP.map(([n,c])=>{const l=L[n],f=F[n];if(!l)return`<div class="card"><h3><i class="sw" style="background:${c}"></i>${dv(n)}</h3><div class="muted" style="margin-top:8px">${tr("Pas encore de fiche","No report yet")}</div></div>`;
+  const dd=(l.vivants||0)-(f.vivants||0);
+  return`<div class="card"><h3><i class="sw" style="background:${c}"></i>${dv(n)}</h3><div class="n">${fmtN(l.vivants)}</div>
+  <div style="font-size:14px" class="muted">${dd===0?tr("stable","steady"):(dd>0?"+":"")+fmtN(dd)} ${tr("depuis le","since")} ${esc(fmtD(f.date))}</div>
+  <div class="bar"><i style="width:${Math.round((l.vivants||0)/max*100)}%;background:${c}"></i></div>
+  <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tag(l.etat)}<span class="muted" style="font-size:13px">${tr("fiche du","report of")} ${esc(fmtD(l.date))}</span></div></div>`}).join("");
+ const al=[];for(const[n]of SP){const l=L[n];if(!l)continue;
+  if(l.etat==="mauvais")al.push([n,tr("État mauvais","Poor condition"),l]);
+  if((l.problemes||[]).length)al.push([n,l.problemes.map(dv).join(", "),l]);
+  if(+l.morts>0)al.push([n,tr(`${fmtN(l.morts)} plant(s) mort(s)`,`${fmtN(l.morts)} dead plant(s)`),l]);
+  if(Date.now()-new Date(l.date+"T12:00").getTime()>8*864e5)al.push([n,tr("Pas de fiche depuis plus de 8 jours","No report for more than 8 days"),l])}
+ $("alerts").innerHTML=al.length?al.map(([n,t,l])=>`<div class="alert"><i class="sw" style="background:${COL[n]};margin-top:6px"></i><div><b style="color:var(--ink)">${dv(n)}</b> · ${esc(t)}<br><span style="font-size:13px">${esc(fmtD(l.date))}</span></div></div>`).join(""):tr("Rien à signaler.","Nothing to report.");
+ const since=Date.now()-14*864e5,wk={};
+ rows.filter(r=>new Date(r.date+"T12:00").getTime()>=since).forEach(r=>(r.travaux||[]).forEach(t=>wk[t]=(wk[t]||0)+1));
+ const wkE=Object.entries(wk).sort((a,b)=>b[1]-a[1]);const wm=Math.max(1,...wkE.map(x=>x[1]));
+ $("works").innerHTML=wkE.length?wkE.map(([t,c])=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;color:var(--ink)"><span>${esc(dv(t))}</span><b>${c}</b></div><div class="bar" style="margin-top:4px"><i style="width:${c/wm*100}%;background:var(--blue)"></i></div></div>`).join(""):tr("Aucun travail noté.","No work recorded.");
+ const sorted=[...rows].sort((a,b)=>-ord(a,b));
+ $("rows").innerHTML=sorted.slice(0,200).map(r=>`<tr><td>${esc(fmtD(r.date))}</td><td><b>${esc(dv(r.espece))}</b></td><td>${fmtN(r.vivants)}</td><td>${fmtN(r.morts)}</td><td>${tag(r.etat)}</td><td>${esc([r.note,(r.problemes||[]).map(dv).join(", ")].filter(Boolean).join(" · "))}${(r.photos||[]).length?` <span class="muted">(${r.photos.length} photo${r.photos.length>1?"s":""})</span>`:""}</td><td>${esc(r.agent)}</td></tr>`).join("")||`<tr><td colspan="7" class="muted">${tr("Aucune fiche.","No reports.")}</td></tr>`;
+ document.querySelectorAll("#rows td[data-l]").forEach(c=>delete c.dataset.l);
+ $("lastList").innerHTML=SP.map(([n,c])=>{const l=L[n];return`<div style="display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)"><i class="sw" style="background:${c}"></i><b style="color:var(--ink);flex:1">${dv(n)}</b>${l?`<span>${fmtN(l.vivants)}</span><span class="tag ${esc(l.etat)}">${esc(fmtD(l.date))}</span>`:`<span>–</span>`}</div>`}).join("");
+ prevHint();renderGal();updateWa();
+ if(location.hash==="#tableau")draw();
+}
+
+function draw(){
+ const svg=$("chart");const W=svg.clientWidth||600,H=280,pl=48,pr=14,pt=14,pb=30;
+ const dates=[...new Set(rows.map(r=>r.date))].sort();
+ if(dates.length<1){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="15">${tr("Le graphique apparaîtra avec les premières fiches","The chart will appear with the first reports")}</text>`;$("legend").innerHTML="";return}
+ const t0=new Date(dates[0]).getTime(),t1=Math.max(t0+864e5,new Date(dates.at(-1)).getTime());
+ const ser=SP.map(([n,c])=>{const pts=[];const by={};rows.filter(r=>r.espece===n).sort(ord).forEach(r=>by[r.date]=r.vivants||0);for(const d of Object.keys(by).sort())pts.push([new Date(d).getTime(),by[d]]);return[n,c,pts]}).filter(s=>s[2].length);
+ const ymax=Math.max(10,...ser.flatMap(s=>s[2].map(p=>p[1])))*1.1;
+ const X=t=>pl+(t-t0)/(t1-t0)*(W-pl-pr),Y=v=>pt+(1-v/ymax)*(H-pt-pb);
+ let g="";for(let i=0;i<=4;i++){const v=ymax/4*i;g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${Math.round(v)}</text>`}
+ const fd=t=>{const d=new Date(t);return String(d.getUTCDate()).padStart(2,"0")+"/"+String(d.getUTCMonth()+1).padStart(2,"0")};
+ g+=`<text x="${pl}" y="${H-8}" font-size="12" fill="currentColor" opacity=".6">${fd(t0)}</text><text x="${W-pr}" y="${H-8}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${fd(t1)}</text>`;
+ for(const[n,c,p]of ser){g+=`<polyline fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" points="${p.map(q=>X(q[0])+","+Y(q[1])).join(" ")}"/>`+p.map(q=>`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="4" fill="${c}"><title>${dv(n)} : ${q[1]}</title></circle>`).join("")}
+ svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=g;
+ svg.setAttribute("aria-label",tr("Évolution du nombre de plants vivants par pépinière","Live plants per nursery over time"));
+ $("legend").innerHTML=ser.map(([n,c,p])=>`<span><i class="sw" style="background:${c}"></i>${dv(n)} (${fmtN(p.at(-1)[1])})</span>`).join("");
+}
+const ro=new ResizeObserver(()=>{if(location.hash==="#tableau")draw()});ro.observe($("chart"));
+
+/* photos */
+let phF="Toutes";
+function renderGal(){
+ const all=pics.map(p=>({id:p.id,src:p.img,r:p}));
+ $("phFilters").innerHTML=["Toutes",...SP.map(s=>s[0])].map(n=>`<button type="button" aria-pressed="${n===phF}" data-f="${n}">${n==="Toutes"?tr("Toutes","All"):dv(n)}</button>`).join("");
+ const list=all.filter(x=>phF==="Toutes"||x.r.espece===phF);
+ $("gal").innerHTML=list.length?list.map((x,i)=>`<figure class="ph" style="margin:0"><button type="button" data-i="${i}"><img loading="lazy" src="${esc(x.src)}" alt="${tr("Photo","Photo")} ${esc(dv(x.r.espece))} ${esc(fmtD(x.r.date))}"></button><div><b>${esc(dv(x.r.espece))}</b> · ${tag(x.r.etat)}<br><span class="muted">${esc(fmtD(x.r.date))}${x.r.agent?" · "+esc(x.r.agent):""}</span></div></figure>`).join(""):`<p class="muted">${phF==="Toutes"?tr("Aucune photo pour l'instant.","No photos yet."):tr(`Aucune photo pour ${dv(phF)} pour l'instant.`,`No ${dv(phF)} photos yet.`)}</p>`;
+ $("gal").onclick=e=>{const b=e.target.closest("button[data-i]");if(!b)return;const x=list[+b.dataset.i];$("dlgImg").src=x.src;$("dlgImg").alt=dv(x.r.espece);$("dlgTxt").textContent=`${dv(x.r.espece)} · ${fmtD(x.r.date)} · ${tr("état","condition")} ${dv(x.r.etat)}${x.r.note?" · "+x.r.note:""}`;$("dlg").showModal()};
+}
+$("phFilters").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(b){phF=b.dataset.f;renderGal()}});
+$("dlgClose").onclick=()=>$("dlg").close();
+$("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
+
+function prevHint(){const l=latestBy()[$("f-espece").value];$("prevHint").textContent=l?tr(`Dernière fiche : ${fmtN(l.vivants)} vivants le ${fmtD(l.date)}.`,`Latest report: ${fmtN(l.vivants)} alive on ${fmtD(l.date)}.`):""}
+$("f-espece").addEventListener("change",prevHint);
+
+/* photo picking */
+let photoNote="";
+$("f-photo").addEventListener("change",()=>{files=[...$("f-photo").files].slice(0,4);$("thumbs").innerHTML="";files.forEach(f=>{const im=new Image();im.src=URL.createObjectURL(f);im.alt=tr("Aperçu","Preview");$("thumbs").appendChild(im)});photoNote=$("f-photo").files.length>4?"max":"";notePhoto()});
+function notePhoto(){$("photoNote").textContent=photoNote?tr("4 photos au maximum par fiche : les premières sont gardées.","4 photos at most per report: the first ones are kept."):""}
+async function shrink(f){const bmp=await createImageBitmap(f);const s=Math.min(1,1100/Math.max(bmp.width,bmp.height));const c=document.createElement("canvas");c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);let q=.72,u=c.toDataURL("image/jpeg",q);while(u.length>700000&&q>.3){q-=.12;u=c.toDataURL("image/jpeg",q)}return u}
+
+/* whatsapp */
+const digits=s=>String(s||"").replace(/\D/g,"");
+function waLink(text){return`https://wa.me/${digits(cfg.whatsapp)}?text=${encodeURIComponent(text)}`}
+function ficheText(r){const b=(f,e)=>`${f} / ${e}`;
+ return`*${tr("Fiche pépinière – Ferme MATW Tsévié","Nursery report – MATW Farm Tsévié")}*\n${dv(r.espece)} · ${fmtD(r.date)}\n${tr("Vivants","Alive")} : ${r.vivants} · ${tr("Morts","Dead")} : ${r.morts} · ${tr("Nouveaux","New")} : ${r.nouveaux}\n${tr("État","Condition")} : ${dv(r.etat)}${(r.problemes||[]).length?"\n"+tr("Problèmes","Problems")+" : "+r.problemes.map(dv).join(", "):""}${(r.travaux||[]).length?"\n"+tr("Travaux","Work")+" : "+r.travaux.map(dv).join(", "):""}${r.note?"\n"+tr("Note","Note")+" : "+r.note:""}${(r.photos||[]).length?"\n"+tr(`${r.photos.length} photo(s) dans l'appli de suivi`,`${r.photos.length} photo(s) in the monitoring app`):""}${r.agent?"\n"+tr("Par","By")+" : "+r.agent:""}`}
+function dayText(){const L=latestBy();const tot=SP.reduce((s,[n])=>s+(L[n]?.vivants||0),0);
+ return`*${tr("Suivi des pépinières – Ferme MATW Tsévié","Nursery monitoring – MATW Farm Tsévié")}*\n${fmtD(today())}\n`+SP.map(([n])=>L[n]?tr(`• ${dv(n)} : ${L[n].vivants} vivants, état ${dv(L[n].etat)} (fiche du ${fmtD(L[n].date)})`,`• ${dv(n)}: ${L[n].vivants} alive, condition ${dv(L[n].etat)} (report of ${fmtD(L[n].date)})`):tr(`• ${dv(n)} : pas de fiche`,`• ${dv(n)}: no report`)).join("\n")+"\n"+tr(`Total : ${tot} plants vivants`,`Total: ${tot} plants alive`)}
+function updateWa(){$("waDay").href=waLink(dayText());const n=digits(cfg.whatsapp);$("waTo").textContent=n?tr(`Envoi au +${n}.`,`Sends to +${n}.`):tr("Aucun numéro réglé : WhatsApp demandera à qui envoyer.","No number set: WhatsApp will ask who to send to.");
+ const g=String(cfg.groupe||"");$("waGroup").hidden=!g.startsWith("https://chat.whatsapp.com/");if(!$("waGroup").hidden)$("waGroup").href=g}
+
+/* submit */
+const sendLbl=()=>tr("Enregistrer l'observation","Save the observation");
+const ok=t=>`<div class="msg ok">${esc(t)}</div>`,ko=t=>`<div class="msg err">${esc(t)}</div>`;
+$("form").addEventListener("submit",async e=>{e.preventDefault();
+ const m=$("formMsg");m.innerHTML="";$("waAfter").innerHTML="";
+ if(!fb){m.innerHTML=ko(tr("La base n'est pas encore connectée. Attends quelques secondes et réessaie.","Not connected yet. Wait a few seconds and try again."));return}
+ const viv=$("f-vivants").value;if(viv===""||+viv<0){m.innerHTML=ko(tr("Indique le nombre de plants vivants.","Enter the number of live plants."));$("f-vivants").focus();return}
+ const btn=$("send");btn.disabled=true;
+ try{
+  const photos=[];
+  const date=$("f-date").value||today(),espece=$("f-espece").value,etat=document.querySelector("input[name=etat]:checked")?.value||"bon",agent=$("f-agent").value.trim().slice(0,60);
+  for(let i=0;i<files.length;i++){btn.textContent=tr(`Envoi de la photo ${i+1} sur ${files.length}…`,`Uploading photo ${i+1} of ${files.length}…`);const img=await shrink(files[i]);const ref=await fb.add("photos",{img,espece,date,etat,agent,note:$("f-note").value.trim().slice(0,300),ts:Date.now()});photos.push(ref.id)}
+  btn.textContent=tr("Enregistrement…","Saving…");
+  const r={date,espece,vivants:+viv,morts:+$("f-morts").value||0,nouveaux:+$("f-nouveaux").value||0,
+   hauteur:$("f-hauteur").value===""?null:+$("f-hauteur").value,etat,
+   problemes:[...document.querySelectorAll("#pbs input:checked")].map(x=>x.value),travaux:[...document.querySelectorAll("#acs input:checked")].map(x=>x.value),
+   note:$("f-note").value.trim().slice(0,1000),agent,photos,ts:Date.now()};
+  await fb.add("suivis",r);
+  LS.set("matw-nom",r.agent);
+  try{await fb.add("messages",{auteur:r.agent||"Fiche",texte:`${r.espece} : ${r.vivants} vivants / alive, ${r.etat} / ${EN[r.etat]}${r.note?" – "+r.note:""}`,photo:photos[0]||null,fiche:true,ts:Date.now()})}catch{}
+  m.innerHTML=ok(tr("Fiche enregistrée. Le responsable la voit déjà.","Report saved. The manager can already see it."));
+  const a=document.createElement("a");a.className="btn wa";a.style.width="100%";a.target="_blank";a.rel="noopener";a.href=waLink(ficheText(r));a.textContent=tr("Envoyer cette fiche sur WhatsApp","Send this report on WhatsApp");$("waAfter").appendChild(a);
+  ["f-vivants","f-hauteur","f-note"].forEach(i=>$(i).value="");$("f-morts").value=0;$("f-nouveaux").value=0;
+  document.querySelectorAll("#pbs input,#acs input").forEach(x=>x.checked=false);$("e-bon").checked=true;
+  $("f-photo").value="";files=[];$("thumbs").innerHTML="";
+ }catch(err){m.innerHTML=ko(err?.code==="resource-exhausted"?tr("Le quota gratuit du jour est atteint : réessaie demain ou préviens le responsable.","Today's free quota is used up: try tomorrow or tell the manager."):err?.code==="permission-denied"?tr("Enregistrement refusé par la base : vérifie les règles Firestore.","Saving refused by the database: check the Firestore rules."):tr("Échec de l'enregistrement : ","Saving failed: ")+(err?.message||err))}
+ finally{btn.disabled=false;btn.textContent=sendLbl()}
+});
+
+/* chat */
+function scrollChat(){const c=$("chat");c.scrollTop=c.scrollHeight}
+function renderChat(){const me=LS.get("matw-nom")||"";
+ $("chat").innerHTML=msgs.length?msgs.map(x=>`<div class="bub ${x.fiche?"sys":""} ${!x.fiche&&me&&x.auteur===me?"me":""}"><small>${esc(x.auteur||"?")} · ${esc(fmtT(x.ts))}</small>${esc(x.texte)}${x.photo&&picMap.get(x.photo)?`<img src="${esc(picMap.get(x.photo))}" alt="${tr("Photo jointe","Attached photo")}" loading="lazy">`:""}</div>`).join(""):`<p class="muted">${tr("Aucun message pour l'instant.","No messages yet.")}</p>`;
+ scrollChat()}
+$("chatForm").addEventListener("submit",async e=>{e.preventDefault();const t=$("c-text").value.trim();if(!t||!fb)return;
+ let who=$("f-agent").value.trim()||LS.get("matw-nom")||"";if(!who){$("chatMsg").innerHTML=ko(tr("Écris d'abord ton nom dans l'onglet Saisie (champ « Ton nom »).","First write your name in the Entry tab (\"Your name\" field)."));return}
+ $("c-send").disabled=true;try{await fb.add("messages",{auteur:who.slice(0,60),texte:t.slice(0,1000),ts:Date.now()});$("c-text").value="";$("chatMsg").innerHTML="";LS.set("matw-nom",who)}
+ catch(err){$("chatMsg").innerHTML=ko(tr("Message non envoyé : ","Message not sent: ")+(err?.message||err))}finally{$("c-send").disabled=false}});
+
+/* language */
+function setLang(l){lang=l;LS.set("matw-lang",l);document.documentElement.lang=l;
+ for(const[n,f,e]of tnodes)n.nodeValue=l==="en"?e:f;
+ for(const[el,f,e]of phs)el.placeholder=l==="en"?e:f;
+ document.querySelectorAll("#langSw button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===l));
+ document.title=tr("Suivi des pépinières MATW","MATW nursery monitoring");
+ chips();if(!$("send").disabled)$("send").textContent=sendLbl();
+ $("liveTxt").textContent=tr(live[1],live[2]);
+ for(const i of["formMsg","waAfter","chatMsg"])$(i).innerHTML="";
+ render();renderChat();notePhoto();draw()}
+$("langSw").addEventListener("click",e=>{const b=e.target.closest("button[data-l]");if(b&&b.dataset.l!==lang)setLang(b.dataset.l)});
+
+/* connect */
+function setLive(on,f,e){live=[on,f,e];$("dot").classList.toggle("on",on);$("liveTxt").textContent=tr(f,e)}
+setLang(lang);show();
+(async()=>{
+ const c=CFG.firebase||{};
+ if(!c.apiKey||String(c.apiKey).includes("A_REMPLIR")){setLive(false,"Base non configurée : remplis config.js","Database not set up: fill in config.js");return}
+ const timer=setTimeout(()=>setLive(false,"Connexion lente…","Slow connection…"),10000);
+ try{
+  const V="10.12.2",B=`https://www.gstatic.com/firebasejs/${V}/`;
+  const [{initializeApp},A,F]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
+  const app=initializeApp(c);
+  await A.signInAnonymously(A.getAuth(app));
+  const db=F.getFirestore(app);
+  fb={add:(col,data)=>F.addDoc(F.collection(db,col),data)};
+  const hm=()=>new Date().toLocaleTimeString(loc(),{hour:"2-digit",minute:"2-digit"});
+  let seeded=false;
+  F.onSnapshot(F.query(F.collection(db,"suivis"),F.orderBy("ts","desc"),F.limit(1000)),s=>{clearTimeout(timer);rows=s.docs.map(d=>d.data());
+   if(s.empty&&!s.metadata.fromCache&&!seeded&&Array.isArray(CFG.recensement)){seeded=true;CFG.recensement.forEach(x=>F.setDoc(F.doc(db,"suivis","recensement-"+slug(x.espece)),{nouveaux:0,morts:0,hauteur:null,etat:"bon",problemes:[],travaux:[],photos:[],agent:"Visite MATW",note:"Recensement de la visite / Census from the visit",...x}).catch(()=>{}))}
+   render();const t=hm();setLive(true,"En direct · "+t,"Live · "+t)},e=>{clearTimeout(timer);setLive(false,"Données indisponibles","Data unavailable");console.error(e)});
+  F.onSnapshot(F.query(F.collection(db,"messages"),F.orderBy("ts","desc"),F.limit(200)),s=>{msgs=s.docs.map(d=>d.data()).reverse();renderChat()},e=>console.error(e));
+  F.onSnapshot(F.query(F.collection(db,"photos"),F.orderBy("ts","desc"),F.limit(60)),s=>{pics=s.docs.map(d=>({id:d.id,...d.data()}));pics.forEach(p=>picMap.set(p.id,p.img));renderGal();renderChat()},e=>console.error(e));
+ }catch(e){clearTimeout(timer);console.error(e);setLive(false,"Connexion impossible à la base","Cannot reach the database")}
+})();
+}
+</script>
+</body>
+</html>
